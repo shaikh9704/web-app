@@ -1,0 +1,69 @@
+pipeline {
+    agent any
+
+    options {
+        skipDefaultCheckout(true)
+    }
+
+    triggers {
+        githubPush()
+    }
+
+    environment {
+        IMAGE_NAME = 'linux-webapp'
+        IMAGE_TAG = 'v1'
+    }
+
+    stages {
+        stage('Clone Repository') {
+            steps {
+                dir('web-app') {
+                    git branch: 'main',
+                        url: 'https://github.com/devShaik010/web-app.git'
+                }
+            }
+        }
+
+        stage('Docker Validation') {
+            steps {
+                dir('web-app') {
+                    sh '''
+                        pwd
+                        ls -la
+                        docker --version
+                        docker info
+                        test -f Dockerfile
+                    '''
+                }
+            }
+        }
+
+        stage('Build Docker Image') {
+            steps {
+                dir('web-app') {
+                    sh '''
+                        docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
+                        docker images ${IMAGE_NAME}
+                    '''
+                }
+            }
+        }
+
+        stage('Trigger CD Pipeline') {
+            steps {
+                build job: 'web-app-cd',
+                      wait: false
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'CI Pipeline failed!'
+        }
+    }
+}
