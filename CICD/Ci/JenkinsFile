@@ -51,7 +51,7 @@ pipeline {
 
         stage('Trigger CD Pipeline') {
             steps {
-                build job: 'web-app-cd',
+                build job: 'cd',
                       wait: false
             }
         }
