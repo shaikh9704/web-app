@@ -19,7 +19,7 @@ pipeline {
             steps {
                 dir('web-app') {
                     git branch: 'main',
-                        url: 'https://github.com/devShaik010/web-app.git'
+                        url: https://github.com/shaikh9704/web-app.git'
                 }
             }
         }
